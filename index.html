@@ -8,13 +8,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --bg: #0b192c;
+      --card: #132642;
+      --input-bg: #0e1f38;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #243b5a;
     }
 
     * {
@@ -45,13 +46,14 @@
     }
 
     h1 {
-      color: var(--primary);
+      color: #60a5fa;
       margin: 0;
       font-size: 1.5rem;
     }
 
     h3, h4 {
       margin-top: 0;
+      color: var(--text);
     }
 
     button {
@@ -70,16 +72,18 @@
     }
 
     button.secondary {
-      background: #e2e8f0;
-      color: #1e293b;
+      background: #1e3a5f;
+      color: #e2e8f0;
+      border: 1px solid #335580;
     }
 
     button.secondary:hover {
-      background: #cbd5e1;
+      background: #274b7a;
     }
 
     button.danger {
       background: #dc2626;
+      color: #fff;
       padding: 5px 10px;
       font-size: 0.8rem;
     }
@@ -114,26 +118,36 @@
     input, select {
       width: 100%;
       padding: 9px;
-      border: 1px solid var(--border);
+      border: 1px solid #2c476e;
       border-radius: 8px;
       font-size: 0.95rem;
-      background: #fff;
+      background: var(--input-bg);
       color: var(--text);
     }
 
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+
     .day-title {
-      background: var(--primary);
-      color: #fff;
+      background: #1e3a8a;
+      color: #eff6ff;
       padding: 8px 14px;
       border-radius: 8px;
       margin: 18px 0 10px;
       font-weight: 700;
+      border: 1px solid #2563eb;
     }
 
     .class-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-left: 5px solid var(--primary);
+      border-left: 5px solid #3b82f6;
       border-radius: 8px;
       padding: 12px;
       margin-bottom: 8px;
@@ -144,12 +158,16 @@
       gap: 8px;
     }
 
+    .class-card small {
+      color: #cbd5e1;
+    }
+
     .class-card.Laborator {
-      border-left-color: #16a34a;
+      border-left-color: #22c55e;
     }
 
     .class-card.Seminar {
-      border-left-color: #d97706;
+      border-left-color: #f59e0b;
     }
 
     .hidden {
@@ -157,23 +175,24 @@
     }
 
     .msg {
-      color: #dc2626;
+      color: #f87171;
       font-size: 0.9rem;
       margin-top: 8px;
     }
 
     .ok {
-      color: #15803d;
+      color: #4ade80;
       font-size: 0.9rem;
       margin-top: 8px;
     }
 
     .active-group-banner {
-      background: #eff6ff;
+      background: #172f54;
+      color: #e0f2fe;
       padding: 10px 12px;
       border-radius: 8px;
       margin-bottom: 14px;
-      border: 1px solid #bfdbfe;
+      border: 1px solid #2b4f81;
     }
   </style>
 </head>
