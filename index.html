@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orar Universitate</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --primary: #1d4ed8; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --border: #e2e8f0; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    h1 { color: var(--primary); margin: 0; font-size: 1.5rem; }
+    button { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    button.secondary { background: #e2e8f0; color: #1e293b; }
+    button.danger { background: #dc2626; padding: 5px 10px; font-size: 0.8rem; }
+
+    .box { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
+    input, select { width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+
+    .day-title { background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 8px; margin: 18px 0 10px; font-weight: 700; }
+    .class-card { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .class-card.Laborator { border-left-color: #16a34a; }
+    .class-card.Seminar { border-left-color: #d97706; }
+    .hidden { display: none; }
+    .msg { color: #dc2626; font-size: 0.9rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <h1>Orar Universitate</h1>
+    <div>
+      <button id="btnToggleAdmin" class="secondary">Panou Șef Grupă</button>
+      <button id="btnLogout" class="secondary hidden">Ieșire cont</button>
+    </div>
+  </div>
+
+  <!-- PANOU ȘEF GRUPĂ -->
+  <div id="adminSection" class="box hidden">
+    <div id="authBox">
+      <h3>Autentificare / Creare Cont Șef Grupă</h3>
+      <div class="grid">
+        <div><label>Email</label><input type="email" id="authEmail" placeholder="nume@student.ro"></div>
+        <div><label>Parolă (min. 6 caractere)</label><input type="password" id="authPass" placeholder="******"></div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button id="btnLogin">Intră în cont</button>
+        <button id="btnSignup" class="secondary">Creează cont nou</button>
+      </div>
+      <div id="authMsg" class="msg"></div>
+    </div>
+
+    <div id="dashboardBox" class="hidden">
+      <h3>Administrare Grupa Mea</h3>
+      <p id="userEmailLabel" style="font-size:0.9rem; color:#475569;"></p>
+
+      <div id="createGroupBox">
+        <h4>1. Configurează Facultatea și Grupa ta</h4>
+        <div class="grid">
+          <div><label>Facultate</label><input id="gFac" placeholder="ex: Inginerie"></div>
+          <div><label>An</label><input id="gAn" placeholder="ex: Anul 1"></div>
+          <div><label>Specializare</label><input id="gSpec" placeholder="ex: Calculatoare"></div>
+          <div><label>Nume Grupă</label><input id="gNume" placeholder="ex: 211A"></div>
+        </div>
+        <button id="btnSaveGroup" style="margin-top:12px;">Salvează Grupa</button>
+      </div>
+
+      <div id="manageHoursBox" class="hidden">
+        <div style="background:#eff6ff; padding:10px; border-radius:8px; margin-bottom:14px;">
+          <strong>Grupa activă:</strong> <span id="activeGroupTitle"></span>
+        </div>
+        <h4>Adaugă o oră în orar</h4>
+        <div class="grid">
+          <div>
+            <label>Ziua</label>
+            <select id="oZi">
+              <option>Luni</option><option>Marți</option><option>Miercuri</option><option>Joi</option><option>Vineri</option>
+            </select>
+          </div>
+          <div><label>Interval Orar</label><input id="oOra" placeholder="08:00 - 10:00"></div>
+          <div><label>Materia</label><input id="oMat" placeholder="Programare"></div>
+          <div>
+            <label>Tip</label>
+            <select id="oTip"><option>Curs</option><option>Laborator</option><option>Seminar</option></select>
+          </div>
+          <div><label>Sala</label><input id="oSala" placeholder="C201"></div>
+          <div><label>Profesor</label><input id="oProf" placeholder="Prof. Ionescu"></div>
+          <div>
+            <label>Săptămâna</label>
+            <select id="oSapt"><option value="Toate">Toate</option><option value="Para">Pară</option><option value="Impara">Impară</option></select>
+          </div>
+        </div>
+        <button id="btnAddOra" style="margin-top:12px;">Adaugă Ora</button>
+        <div id="myHoursList" style="margin-top:20px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTRE STUDENȚI -->
+  <div class="box">
+    <div class="grid">
+      <div><label>Facultate</label><select id="selFac"><option value="">Alege facultatea...</option></select></div>
+      <div><label>An</label><select id="selAn"><option value="">Alege anul...</option></select></div>
+      <div><label>Specializare</label><select id="selSpec"><option value="">Alege specializarea...</option></select></div>
+      <div><label>Grupă</label><select id="selGrupa"><option value="">Alege grupa...</option></select></div>
+    </div>
+  </div>
+
+  <div id="publicSchedule">Selectează facultatea, anul, specializarea și grupa pentru a vedea orarul.</div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://tkdzvshjsivxyhnbyjli.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_OETYfop-WaJBpkPrvhR2jg_JWtfVqvX";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let toateGrupele = [];
+  let grupaMea = null;
+  const zileOrdine = ["Luni", "Marți", "Miercuri", "Joi", "Vineri"];
+
+  async function loadGrupe() {
+    const { data } = await sb.from("grupe").select("*");
+    toateGrupele = data || [];
+    const facultati = [...new Set(toateGrupele.map(g => g.facultate))].sort();
+    fillSelect("selFac", facultati, "Alege facultatea...");
+  }
+
+  function fillSelect(id, list, placeholder) {
+    const el = document.getElementById(id);
+    el.innerHTML = `<option value="">${placeholder}</option>`;
+    list.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item;
+      opt.textContent = item;
+      el.appendChild(opt);
+    });
+  }
+
+  document.getElementById("selFac").addEventListener("change", (e) => {
+    const ani = [...new Set(toateGrupele.filter(g => g.facultate === e.target.value).map(g => g.an))].sort();
+    fillSelect("selAn", ani, "Alege anul...");
+    fillSelect("selSpec", [], "Alege specializarea...");
+    fillSelect("selGrupa", [], "Alege grupa...");
+  });
+
+  document.getElementById("selAn").addEventListener("change", () => {
+    const fac = document.getElementById("selFac").value;
+    const an = document.getElementById("selAn").value;
+    const specs = [...new Set(toateGrupele.filter(g => g.facultate === fac && g.an === an).map(g => g.specializare))].sort();
+    fillSelect("selSpec", specs, "Alege specializarea...");
+    fillSelect("selGrupa", [], "Alege grupa...");
+  });
+
+  document.getElementById("selSpec").addEventListener("change", () => {
+    const fac = document.getElementById("selFac").value;
+    const an = document.getElementById("selAn").value;
+    const spec = document.getElementById("selSpec").value;
+    const el = document.getElementById("selGrupa");
+    el.innerHTML = `<option value="">Alege grupa...</option>`;
+    toateGrupele.filter(g => g.facultate === fac && g.an === an && g.specializare === spec)
+      .forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.nume_grupa;
+        el.appendChild(opt);
+      });
+  });
+
+  document.getElementById("selGrupa").addEventListener("change", async (e) => {
+    const grupaId = e.target.value;
+    if (!grupaId) return;
+    const { data } = await sb.from("ore").select("*").eq("grupa_id", grupaId);
+    renderOrar(data || [], "publicSchedule", false);
+  });
+
+  function renderOrar(ore, containerId, canDelete) {
+    const container = document.getElementById(containerId);
+    if (ore.length === 0) {
+      container.innerHTML = "<p>Nu există ore adăugate pentru această grupă.</p>";
+      return;
+    }
+    let html = "";
+    zileOrdine.forEach(zi => {
+      const oreZi = ore.filter(o => o.ziua === zi).sort((a, b) => a.ora.localeCompare(b.ora));
+      if (oreZi.length > 0) {
+        html += `<div class="day-title">${zi}</div>`;
+        oreZi.forEach(o => {
+          html += `
+            <div class="class-card ${o.tip}">
+              <div>
+                <strong>${o.ora}</strong> — <strong>${o.materia}</strong> (${o.tip})<br>
+                <small>Sala: ${o.sala || "-"} | Prof: ${o.profesor || "-"} | Săpt: ${o.saptamana}</small>
+              </div>
+              ${canDelete ? `<button class="danger" onclick="deleteOra('${o.id}')">Șterge</button>` : ""}
+            </div>`;
+        });
+      }
+    });
+    container.innerHTML = html;
+  }
+
+  document.getElementById("btnToggleAdmin").addEventListener("click", () => {
+    document.getElementById("adminSection").classList.toggle("hidden");
+  });
+
+  document.getElementById("btnSignup").addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value;
+    const password = document.getElementById("authPass").value;
+    const { error } = await sb.auth.signUp({ email, password });
+    document.getElementById("authMsg").textContent = error ? error.message : "Cont creat! Te poți loga acum.";
+  });
+
+  document.getElementById("btnLogin").addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value;
+    const password = document.getElementById("authPass").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) document.getElementById("authMsg").textContent = error.message;
+    else checkUser();
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    location.reload();
+  });
+
+  async function checkUser() {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return;
+    document.getElementById("authBox").classList.add("hidden");
+    document.getElementById("dashboardBox").classList.remove("hidden");
+    document.getElementById("btnLogout").classList.remove("hidden");
+    document.getElementById("userEmailLabel").textContent = "Conectat ca: " + user.email;
+
+    const { data: grupe } = await sb.from("grupe").select("*").eq("user_id", user.id);
+    if (grupe && grupe.length > 0) {
+      grupaMea = grupe[0];
+      document.getElementById("createGroupBox").classList.add("hidden");
+      document.getElementById("manageHoursBox").classList.remove("hidden");
+      document.getElementById("activeGroupTitle").textContent =
+        `${grupaMea.facultate} — ${grupaMea.an}, ${grupaMea.specializare}, Grupa ${grupaMea.nume_grupa}`;
+      loadMyHours();
+    }
+  }
+
+  document.getElementById("btnSaveGroup").addEventListener("click", async () => {
+    const payload = {
+      facultate: document.getElementById("gFac").value.trim(),
+      an: document.getElementById("gAn").value.trim(),
+      specializare: document.getElementById("gSpec").value.trim(),
+      nume_grupa: document.getElementById("gNume").value.trim()
+    };
+    if (!payload.facultate || !payload.an || !payload.specializare || !payload.nume_grupa) return alert("Completează toate câmpurile!");
+    const { error } = await sb.from("grupe").insert([payload]);
+    if (error) alert(error.message);
+    else { await loadGrupe(); checkUser(); }
+  });
+
+  document.getElementById("btnAddOra").addEventListener("click", async () => {
+    const payload = {
+      grupa_id: grupaMea.id,
+      ziua: document.getElementById("oZi").value,
+      ora: document.getElementById("oOra").value.trim(),
+      materia: document.getElementById("oMat").value.trim(),
+      tip: document.getElementById("oTip").value,
+      sala: document.getElementById("oSala").value.trim(),
+      profesor: document.getElementById("oProf").value.trim(),
+      saptamana: document.getElementById("oSapt").value
+    };
+    if (!payload.ora || !payload.materia) return alert("Completează intervalul orar și materia!");
+    const { error } = await sb.from("ore").insert([payload]);
+    if (error) alert(error.message);
+    else { loadMyHours(); }
+  });
+
+  async function loadMyHours() {
+    const { data } = await sb.from("ore").select("*").eq("grupa_id", grupaMea.id);
+    renderOrar(data || [], "myHoursList", true);
+  }
+
+  window.deleteOra = async (id) => {
+    await sb.from("ore").delete().eq("id", id);
+    loadMyHours();
+  };
+
+  loadGrupe();
+  checkUser();
+</script>
+</body>
+</html>
